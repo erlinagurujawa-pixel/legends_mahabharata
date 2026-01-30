@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="jv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Legenda Mahabharata: Games</title>
+    
+    <!-- Library Penting -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Lato', sans-serif; user-select: none; background-color: #0f172a; color: white; overflow: hidden; margin: 0; padding: 0; }
+        h1, h2, h3, .font-serif { font-family: 'Cinzel', serif; }
+        
+        /* Animasi */
+        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .animate-spin-slow { animation: spin-slow 8s linear infinite; }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .animate-popIn { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+</head>
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- IKON MANUAL ---
+        const Icon = ({ d, className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{d}</svg>;
+        
+        const Home = (p) => <Icon {...p} d={<><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></>} />;
+        const Swords = (p) => <Icon {...p} d={<><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></>} />;
+        const Grid3X3 = (p) => <Icon {...p} d={<><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></>} />;
+        const Type = (p) => <Icon {...p} d={<><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></>} />;
+        const Volume2 = (p) => <Icon {...p} d={<><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></>} />;
+        const VolumeX = (p) => <Icon {...p} d={<><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></>} />;
+        const Maximize = (p) => <Icon {...p} d={<><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></>} />;
+        const Minimize = (p) => <Icon {...p} d={<><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></>} />;
+        const Lock = (p) => <Icon {...p} d={<><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></>} />;
+        const Flag = (p) => <Icon {...p} d={<><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></>} />;
+        const Crown = (p) => <Icon {...p} d={<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>} />;
+        const Search = (p) => <Icon {...p} d={<><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></>} />;
+        const RefreshCw = (p) => <Icon {...p} d={<><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></>} />;
+        const Clock = (p) => <Icon {...p} d={<><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>} />;
+        const Scroll = (p) => <Icon {...p} d={<><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><path d="M22 17v1c0 .5-.5 1-1 1H3c-.5 0-1-.5-1-1v-1"/></>} />;
+        const Sparkles = (p) => <Icon {...p} d={<><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M9 5h4"/><path d="M19 19v-4"/><path d="M15 17h4"/></>} />;
+        const MapIcon = (p) => <Icon {...p} d={<><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></>} />;
+        const LogOut = (p) => <Icon {...p} d={<><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></>} />;
+        
+        // --- AUDIO ---
+        const INTRO_BGM = "https://github.com/erlinagurujawa-pixel/openinggamelan/raw/refs/heads/main/Opening%20!!%20(Gamelan%20Jawa)%20%20%23senibudaya%20%23senitradisi%20%23gamelanjawa%20%23fyp%20%23musicviral.mp3";
+        const GAME_BGM = "https://github.com/erlinagurujawa-pixel/suweorajamu/raw/main/Suwe%20Ora%20Jamu%20(Instrumental)%20(R.C.%20Hardjosubroto).mp3";
+        
+        const SOUND_ASSETS = {
+            MENU: INTRO_BGM,
+            GAMEPLAY: GAME_BGM,
+            RESULT: "https://upload.wikimedia.org/wikipedia/commons/c/c4/Gamelan_f.ogg" 
+        };
+
+        // --- DATA SOAL 1 (20 SOAL BASA JAWA) ---
+        const ALL_QUESTIONS = [
+            { q: "Saka negara ngendi asale crita asli epos Mahabharata?", options: ["India", "Indonesia", "Thailand", "Cina"], ans: "India" },
+            { q: "Sapa kang ngarang utawa nyusun asli kitab Mahabharata?", options: ["Begawan Byasa", "Mpu Sedhah", "Mpu Panuluh", "Mpu Tantular"], ans: "Begawan Byasa" },
+            { q: "Ing crita adaptasi Jawa, 'Mahameri Parwata' diowahi dadi gunung apa?", options: ["Gunung Semeru", "Gunung Merapi", "Gunung Lawu", "Gunung Bromo"], ans: "Gunung Semeru" },
+            { q: "Gunung Jamur Dipa ing pewayangan Jawa identik karo pegunungan apa?", options: ["Pegunungan Kendheng", "Pegunungan Dieng", "Pegunungan Menoreh", "Pegunungan Sewu"], ans: "Pegunungan Kendheng" },
+            { q: "Sapa ramane para Pandhawa?", options: ["Pandu Dewanata", "Drestarasta", "Bisma", "Salya"], ans: "Pandu Dewanata" },
+            { q: "Sapa ibu kandunge Yudhistira, Bima, lan Arjuna?", options: ["Dewi Kunthi", "Dewi Madrim", "Dewi Gendari", "Dewi Drupadi"], ans: "Dewi Kunthi" },
+            { q: "Pira cacahe sedulur Kurawa?", options: ["100 orang", "99 orang", "5 orang", "10 orang"], ans: "100 orang" },
+            { q: "Apa jenenge prastawa upaya piala marang Pandhawa kanthi mbakar omah pasanggrahan?", options: ["Bale Sigala-gala", "Bharatayudha", "Sayembara Drupadi", "Judi Dadu"], ans: "Bale Sigala-gala" },
+            { q: "Digawe saka bahan apa bangunan Bale Sigala-gala saengga gampang kobong?", options: ["Damar (Lilin)", "Batu bata merah", "Besi baja", "Tanah liat"], ans: "Damar (Lilin)" },
+            { q: "Sapa abdi Kurawa kang didhawuhi mbakar Bale Sigala-gala?", options: ["Purocana", "Sengkuni", "Dursasana", "Karna"], ans: "Purocana" },
+            { q: "Liwat dalan ngendi Pandhawa bisa slamet saka kobongan Bale Sigala-gala?", options: ["Terowongan lemah", "Mabur ing angkasa", "Liwat lawang ngarep", "Mecolcat saka payon"], ans: "Terowongan lemah" },
+            { q: "Apa jenenge perang gedhe antarane keluarga Pandhawa lan Kurawa?", options: ["Bharatayudha", "Ramayana", "Perang Bubat", "Paregreg"], ans: "Bharatayudha" },
+            { q: "Ing ngendi papan dumadine perang gedhe Bharatayudha?", options: ["Padang Kurusetra", "Hutan Dandaka", "Gunung Indrakila", "Kerajaan Alengka"], ans: "Padang Kurusetra" },
+            { q: "Sapa ksatria Pandhawa kang misuwur nduweni kekuatan fisik paling gedhe?", options: ["Bima (Werkudara)", "Yudhistira", "Arjuna", "Nakula"], ans: "Bima (Werkudara)" },
+            { q: "Apa gaman andalane Arjuna kang awujud panah sekti?", options: ["Panah Pasopati", "Gada Rujakpala", "Tombak Baru Klinting", "Cakra Sudarsana"], ans: "Panah Pasopati" },
+            { q: "Sapa tokoh licik kang dadi pamane para Kurawa lan seneng ngadu domba?", options: ["Sengkuni", "Durna", "Salya", "Aswatama"], ans: "Sengkuni" },
+            { q: "Sapa guru agung kang mulang ilmu perang marang Pandhawa lan Kurawa?", options: ["Resi Durna", "Resi Bisma", "Resi Kripa", "Begawan Byasa"], ans: "Resi Durna" },
+            { q: "Sapa punakawan paling tuwa kang setia ngemong para ksatria Pandhawa?", options: ["Semar", "Gareng", "Petruk", "Bagong"], ans: "Semar" },
+            { q: "Apa jenenge kerajaan kang didegake dening para Pandhawa sawise mbabat alas?", options: ["Amarta (Indraprastha)", "Astina", "Dwarawati", "Mandura"], ans: "Amarta (Indraprastha)" },
+            { q: "Pira lawase Pandhawa kudu nglakoni ukuman buwang akibat kalah main dadu?", options: ["13 taun", "5 taun", "10 taun", "20 taun"], ans: "13 taun" }
+        ];
+
+        // --- DATA PUZZLE (5) ---
+        const PUZZLE_DATA = [
+            { 
+            id: 1, name: "BIMA", clue: "Satriya Jodipati, Otot Kawat Balung Wesi",
+            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Wayang_Bima.jpg/379px-Wayang_Bima.jpg",
+            visual: (<div className="flex flex-col items-center justify-center h-full w-full bg-red-100 text-red-800"><span className="text-8xl">💪</span><span className="text-lg font-black mt-4">Gada Rujakpala</span></div>)
+            },
+            { 
+            id: 2, name: "ARJUNA", clue: "Satriya Madukara, Ahli Manah",
+            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Wayang_Arjuna.jpg/430px-Wayang_Arjuna.jpg",
+            visual: (<div className="flex flex-col items-center justify-center h-full w-full bg-blue-100 text-blue-800"><span className="text-8xl">🏹</span><span className="text-lg font-black mt-4">Panah Pasopati</span></div>)
+            },
+            { 
+            id: 3, name: "SEMAR", clue: "Punakawan Paling Tuwa, Dewa Ngejawantah",
+            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Wayang_Semar.jpg/440px-Wayang_Semar.jpg",
+            visual: (<div className="flex flex-col items-center justify-center h-full w-full bg-slate-200 text-slate-800"><span className="text-8xl">👴</span><span className="text-lg font-black mt-4">Kuncung Putih</span></div>)
+            },
+            { 
+            id: 4, name: "GATHOTKACA", clue: "Satriya Pringgodani, Bisa Mabur Tanpa Swiwi",
+            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Ghatotkacha_Wayang.jpg/380px-Ghatotkacha_Wayang.jpg",
+            visual: (<div className="flex flex-col items-center justify-center h-full w-full bg-orange-100 text-orange-800"><span className="text-8xl">⭐</span><span className="text-lg font-black mt-4">Kutang Antakusuma</span></div>)
+            },
+            { 
+            id: 5, name: "GUNUNGAN", clue: "Lambang Alam Donya ing Wayang",
+            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Gunungan_wayang_kulit.png/340px-Gunungan_wayang_kulit.png",
+            visual: (<div className="flex flex-col items-center justify-center h-full w-full bg-amber-100 text-amber-800"><span className="text-8xl">⛰️</span><span className="text-lg font-black mt-4">Kayon</span></div>)
+            }
+        ];
+
+        // --- DATA SUSUN KATA (15) ---
+        const SCRAMBLE_DATA = [
+            { word: "PANDAWA", clue: "Lima satriya putrane Pandu Dewanata" },
+            { word: "KURAWA", clue: "Satus sedulur musuhe Pandhawa" },
+            { word: "ASTINA", clue: "Kerajaan kang dadi rebutan ing perang" },
+            { word: "BHARATAYUDHA", clue: "Perang gedhe antarane trah Bharata" },
+            { word: "BYASA", clue: "Resi suci panganggit asli Mahabharata" },
+            { word: "SEMERU", clue: "Jeneng liyane Mahameri Parwata ing Jawa" },
+            { word: "AMARTA", clue: "Kerajaan anyar kang didegake Pandhawa" },
+            { word: "SENGKUNI", clue: "Patih licik saka Gandara" },
+            { word: "YUDHISTIRA", clue: "Pembarep Pandhawa kang getihe putih" },
+            { word: "BIMA", clue: "Satriya kang duwe kuku Pancanaka" },
+            { word: "ARJUNA", clue: "Satriya ahli manah kang duwe Pasopati" },
+            { word: "DURYUDANA", clue: "Raja Ngastina pimpinane para Kurawa" },
+            { word: "DURNA", clue: "Guru agung ilmu gaman Ngastina" },
+            { word: "KENDHENG", clue: "Pagunungan kapur lor Jawa (Jamur Dipa)" },
+            { word: "PUROCANA", clue: "Abdi kang didhawuhi mbakar Bale Sigala-gala" }
+        ];
+
+        // --- COMPONENTS ---
+        const Button = ({ onClick, children, className = "", disabled = false, color = "blue" }) => {
+            const colors = {
+                yellow: "bg-amber-400 hover:bg-amber-500 text-amber-900 border-b-4 border-amber-700 active:border-b-0",
+                blue: "bg-blue-600 hover:bg-blue-700 text-white border-b-4 border-blue-900 active:border-b-0",
+                red: "bg-red-600 hover:bg-red-700 text-white border-b-4 border-red-900 active:border-b-0",
+                green: "bg-green-600 hover:bg-green-700 text-white border-b-4 border-green-900 active:border-b-0",
+                gray: "bg-slate-300 text-slate-500 cursor-not-allowed border-b-4 border-slate-400",
+                gold: "bg-yellow-500 hover:bg-yellow-400 text-yellow-950 border-b-4 border-yellow-800 active:border-b-0 shadow-lg",
+                purple: "bg-purple-600 hover:bg-purple-700 text-white border-b-4 border-purple-900 active:border-b-0"
+            };
+            return (
+                <button onClick={onClick} disabled={disabled} className={`relative w-full rounded-xl font-bold transition-all transform active:translate-y-1 ${disabled ? colors.gray : colors[color]} ${className}`}>
+                {children}
+                </button>
+            );
+        };
+
+        const NavButton = ({ onClick, icon: Icon, label, color = "amber", className="" }) => (
+            <button 
+            onClick={onClick}
+            className={`
+                relative group overflow-hidden px-4 py-2 rounded-2xl border-b-4 active:border-b-0 active:translate-y-1 transition-all
+                ${color === 'amber' ? 'bg-amber-500 border-amber-700 text-amber-950 hover:bg-amber-400' : 
+                color === 'red' ? 'bg-red-500 border-red-700 text-white hover:bg-red-600' :
+                'bg-slate-200 border-slate-400 text-slate-700 hover:bg-slate-300'}
+                shadow-lg flex items-center gap-2 ${className}
+            `}
+            >
+            <div className="relative z-10 flex items-center gap-2 font-black uppercase tracking-wider">
+                <Icon size={20} className="drop-shadow-sm" />
+                <span className="hidden md:inline text-sm">{label}</span>
+            </div>
+            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+            </button>
+        );
+
+        // --- MAIN APP ---
+        function MahabharataGame() {
+            const [appState, setAppState] = useState('intro'); 
+            const [activeGame, setActiveGame] = useState(null); 
+            const [isFullscreen, setIsFullscreen] = useState(false);
+            const [isMuted, setIsMuted] = useState(false);
+            
+            const audioRef = useRef(new Audio());
+            const [winner, setWinner] = useState(null);
+            const [finalScore, setFinalScore] = useState(0);
+
+            // STATE GAMEPLAY
+            const [questions, setQuestions] = useState([]);
+            const [raceProgress, setRaceProgress] = useState({ green: 0, red: 0 });
+            const [raceFreeze, setRaceFreeze] = useState({ green: 0, red: 0 });
+            const [currentQIndex, setCurrentQIndex] = useState(0);
+            const [shuffledOptions, setShuffledOptions] = useState([]);
+            const [raceScores, setRaceScores] = useState({ green: 0, red: 0 });
+
+            const [puzzleLevel, setPuzzleLevel] = useState(0); 
+            const [revealedTiles, setRevealedTiles] = useState(Array(9).fill(false)); 
+            const [puzzleGuessMode, setPuzzleGuessMode] = useState(false); 
+            const [puzzleScore, setPuzzleScore] = useState(0);
+            const [imageError, setImageError] = useState(false);
+            const [puzzleTimeLeft, setPuzzleTimeLeft] = useState(300);
+
+            const [scrambleTimeLeft, setScrambleTimeLeft] = useState(90);
+            const [scrambleState, setScrambleState] = useState({
+                green: { score: 0, wordIndex: 0, currentGuess: [], shuffledLetters: [] },
+                red: { score: 0, wordIndex: 0, currentGuess: [], shuffledLetters: [] }
+            });
+
+            // AUDIO LOGIC
+            useEffect(() => {
+                const audio = audioRef.current;
+                let targetTrack = null;
+                let shouldLoop = false;
+
+                if (appState === 'intro' || appState === 'title' || appState === 'menu') {
+                    targetTrack = SOUND_ASSETS.MENU;
+                    shouldLoop = true;
+                } else if (appState === 'result') {
+                    targetTrack = SOUND_ASSETS.RESULT;
+                    shouldLoop = false;
+                } else if (appState === 'game_race' || appState === 'game_puzzle' || appState === 'game_scramble') {
+                    targetTrack = SOUND_ASSETS.GAMEPLAY;
+                    shouldLoop = true;
+                }
+
+                if (isMuted) {
+                    audio.pause();
+                } else {
+                    if (targetTrack) {
+                        if (audio.src !== targetTrack) {
+                            audio.src = targetTrack;
+                            audio.loop = shouldLoop;
+                            audio.currentTime = 0;
+                            const playPromise = audio.play();
+                            if (playPromise !== undefined) playPromise.catch(() => {});
+                        } else if (audio.paused) {
+                            audio.play().catch(() => {});
+                        }
+                    } else {
+                        audio.pause();
+                    }
+                }
+            }, [appState, isMuted]);
+
+            // GENERAL TIMERS & LOGIC
+            useEffect(() => {
+                if (appState === 'intro') {
+                    const timer = setTimeout(() => setAppState('title'), 4000);
+                    return () => clearTimeout(timer);
+                }
+            }, [appState]);
+
+            const toggleFullScreen = () => {
+                try {
+                    if (!document.fullscreenElement) {
+                        if (document.documentElement.requestFullscreen) {
+                            document.documentElement.requestFullscreen().catch(err => {
+                                console.warn("Fullscreen denied:", err);
+                            });
+                        }
+                    } else {
+                        if (document.exitFullscreen) {
+                            document.exitFullscreen().catch(err => {
+                                console.warn("Exit fullscreen denied:", err);
+                            });
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Fullscreen API not supported or error:", e);
+                }
+            };
+
+            const toggleMute = () => setIsMuted(!isMuted);
+
+            useEffect(() => {
+                if ((appState === 'game_race' || appState === 'game_puzzle') && questions[currentQIndex]) {
+                    const opts = [...questions[currentQIndex].options];
+                    opts.sort(() => Math.random() - 0.5);
+                    setShuffledOptions(opts);
+                }
+            }, [currentQIndex, questions, appState]);
+
+            useEffect(() => { if (raceFreeze.green > 0) setTimeout(() => setRaceFreeze(p => ({...p, green: p.green - 1})), 1000); }, [raceFreeze.green]);
+            useEffect(() => { if (raceFreeze.red > 0) setTimeout(() => setRaceFreeze(p => ({...p, red: p.red - 1})), 1000); }, [raceFreeze.red]);
+
+            useEffect(() => {
+                if (appState === 'game_scramble' && scrambleTimeLeft > 0) {
+                    const timer = setTimeout(() => setScrambleTimeLeft(t => t - 1), 1000);
+                    return () => clearTimeout(timer);
+                } else if (appState === 'game_scramble' && scrambleTimeLeft === 0) {
+                    let resultWinner = 'draw';
+                    if (scrambleState.green.score > scrambleState.red.score) resultWinner = 'green';
+                    else if (scrambleState.red.score > scrambleState.green.score) resultWinner = 'red';
+                    setWinner(resultWinner);
+                    setFinalScore(Math.max(scrambleState.green.score, scrambleState.red.score));
+                    setAppState('result');
+                }
+            }, [appState, scrambleTimeLeft, scrambleState]);
+
+            useEffect(() => {
+                if (appState === 'game_puzzle' && puzzleTimeLeft > 0) {
+                    const timer = setTimeout(() => setPuzzleTimeLeft(t => t - 1), 1000);
+                    return () => clearTimeout(timer);
+                } else if (appState === 'game_puzzle' && puzzleTimeLeft === 0) {
+                    setWinner("puzzle_timeout");
+                    setFinalScore(puzzleScore);
+                    setAppState('result');
+                }
+            }, [appState, puzzleTimeLeft, puzzleScore]);
+
+            // INIT
+            const initGame = (mode) => {
+                setActiveGame(mode);
+                setFinalScore(0);
+                setWinner(null);
+                const shuffledQ = [...ALL_QUESTIONS].sort(() => Math.random() - 0.5);
+                setQuestions(shuffledQ);
+                setCurrentQIndex(0);
+
+                if (mode === 'race') {
+                    setRaceProgress({ green: 0, red: 0 });
+                    setRaceFreeze({ green: 0, red: 0 });
+                    setRaceScores({ green: 0, red: 0 });
+                    setAppState('game_race');
+                } else if (mode === 'puzzle') {
+                    setPuzzleLevel(0);
+                    setRevealedTiles(Array(9).fill(false));
+                    setPuzzleScore(0);
+                    setPuzzleTimeLeft(300);
+                    setPuzzleGuessMode(false);
+                    setImageError(false);
+                    setAppState('game_puzzle');
+                } else if (mode === 'scramble') {
+                    setScrambleTimeLeft(90);
+                    const shuffledScrambleWords = [...SCRAMBLE_DATA].sort(() => Math.random() - 0.5);
+                    const initPlayerState = (wordIndex) => {
+                        const word = shuffledScrambleWords[wordIndex].word;
+                        const letters = word.split('').map((l, i) => ({ id: i, char: l }));
+                        for (let i = letters.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [letters[i], letters[j]] = [letters[j], letters[i]]; }
+                        return { score: 0, wordIndex: 0, currentGuess: [], shuffledLetters: letters };
+                    };
+                    setScrambleState({ green: initPlayerState(0), red: initPlayerState(0) });
+                    setQuestions(shuffledScrambleWords); 
+                    setAppState('game_scramble');
+                }
+            };
+
+            // HANDLERS
+            const handleRaceAnswer = (team, ans) => {
+                if (raceFreeze[team] > 0) return;
+                const correct = ans === questions[currentQIndex].ans;
+                if (correct) {
+                    const newProgress = Math.min(100, raceProgress[team] + 6);
+                    setRaceProgress(prev => ({ ...prev, [team]: newProgress }));
+                    setRaceScores(prev => ({ ...prev, [team]: prev[team] + 10 }));
+                    if (newProgress >= 100) {
+                        setWinner(team);
+                        setFinalScore(raceScores[team] + 10);
+                        setAppState('result');
+                    } else {
+                        setRaceFreeze({ green: 0, red: 0 }); 
+                        if (currentQIndex < questions.length - 1) setCurrentQIndex(p => p + 1);
+                        else {
+                            if (raceProgress.green > raceProgress.red) { setWinner('green'); setFinalScore(raceScores.green); }
+                            else if (raceProgress.red > raceProgress.green) { setWinner('red'); setFinalScore(raceScores.red); }
+                            else { setWinner('draw'); setFinalScore(Math.max(raceScores.green, raceScores.red)); }
+                            setAppState('result');
+                        }
+                    }
+                } else {
+                    setRaceFreeze(prev => ({ ...prev, [team]: 3 }));
+                }
+            };
+
+            const handlePuzzleAnswer = (ans) => {
+                const correct = ans === questions[currentQIndex].ans;
+                if (correct) {
+                    const unrevealedIndices = revealedTiles.map((v, i) => v ? -1 : i).filter(i => i !== -1);
+                    if (unrevealedIndices.length > 0) {
+                        const randomIdx = unrevealedIndices[Math.floor(Math.random() * unrevealedIndices.length)];
+                        const newTiles = [...revealedTiles];
+                        newTiles[randomIdx] = true;
+                        setRevealedTiles(newTiles);
+                        setPuzzleScore(p => p + 10);
+                    }
+                    if (currentQIndex < questions.length - 1) setCurrentQIndex(p => p + 1); else setCurrentQIndex(0); 
+                } else {
+                    if (currentQIndex < questions.length - 1) setCurrentQIndex(p => p + 1); else setCurrentQIndex(0);
+                }
+            };
+
+            const handleGuessCharacter = (name) => {
+                const currentPuzzle = PUZZLE_DATA[puzzleLevel];
+                if (name === currentPuzzle.name) {
+                    setPuzzleScore(p => p + 50); 
+                    if (puzzleLevel < PUZZLE_DATA.length - 1) {
+                        setPuzzleLevel(p => p + 1);
+                        setImageError(false); 
+                        setRevealedTiles(Array(9).fill(false));
+                        setPuzzleGuessMode(false);
+                    } else {
+                        setWinner("puzzle_complete");
+                        setFinalScore(puzzleScore + 50);
+                        setAppState('result');
+                    }
+                } else {
+                    alert("Salah! Wektumu suda 15 detik.");
+                    setPuzzleTimeLeft(t => Math.max(0, t - 15));
+                    setPuzzleScore(p => Math.max(0, p - 10)); 
+                    setPuzzleGuessMode(false);
+                }
+            };
+
+            const handleScrambleAction = (team, action, payload) => {
+                setScrambleState(prevState => {
+                    const playerState = { ...prevState[team] };
+                    const currentWordObj = questions[playerState.wordIndex]; 
+                    if (action === 'addLetter') {
+                        playerState.currentGuess = [...playerState.currentGuess, payload];
+                        playerState.shuffledLetters = playerState.shuffledLetters.filter(l => l.id !== payload.id);
+                    } else if (action === 'undoLetter') {
+                        playerState.shuffledLetters = [...playerState.shuffledLetters, payload];
+                        playerState.currentGuess = playerState.currentGuess.filter(l => l.id !== payload.id);
+                    } else if (action === 'reset') {
+                        const word = currentWordObj.word;
+                        const letters = word.split('').map((l, i) => ({ id: i, char: l }));
+                        for (let i = letters.length - 1; i > 0; i--) {
+                            const j = Math.floor(Math.random() * (i + 1));
+                            [letters[i], letters[j]] = [letters[j], letters[i]];
+                        }
+                        playerState.shuffledLetters = letters;
+                        playerState.currentGuess = [];
+                    } else if (action === 'check') {
+                        const guessString = playerState.currentGuess.map(l => l.char).join('');
+                        if (guessString === currentWordObj.word) {
+                            playerState.score += 20;
+                            if (playerState.wordIndex < questions.length - 1) {
+                                playerState.wordIndex += 1;
+                                const nextWord = questions[playerState.wordIndex].word;
+                                const letters = nextWord.split('').map((l, i) => ({ id: i, char: l }));
+                                for (let i = letters.length - 1; i > 0; i--) {
+                                    const j = Math.floor(Math.random() * (i + 1));
+                                    [letters[i], letters[j]] = [letters[j], letters[i]];
+                                }
+                                playerState.shuffledLetters = letters;
+                                playerState.currentGuess = [];
+                            } else {
+                                playerState.isFinished = true; 
+                            }
+                        } else {
+                            const word = currentWordObj.word;
+                            const letters = word.split('').map((l, i) => ({ id: i, char: l }));
+                            for (let i = letters.length - 1; i > 0; i--) {
+                                const j = Math.floor(Math.random() * (i + 1));
+                                [letters[i], letters[j]] = [letters[j], letters[i]];
+                            }
+                            playerState.shuffledLetters = letters;
+                            playerState.currentGuess = [];
+                        }
+                    }
+                    return { ...prevState, [team]: playerState };
+                });
+            };
+
+            // VIEWS
+            if (appState === 'intro') {
+                return (
+                <div className="h-screen w-full bg-[#2c1810] flex items-center justify-center overflow-hidden font-serif">
+                    <div className="text-center animate-popIn flex flex-col items-center">
+                    <p className="text-xl italic text-amber-200 mb-4 font-sans tracking-widest">Dening</p>
+                    <h1 className="text-5xl md:text-7xl font-bold text-[#f1c40f] mb-6 tracking-wide drop-shadow-[0_4px_0_#b7791f]">Erlina Guru Jawa</h1>
+                    <div className="flex items-center justify-center gap-4 opacity-80 mb-2">
+                        <div className="h-[2px] w-16 bg-[#f1c40f]"></div>
+                        <Sparkles size={24} className="text-[#f1c40f] animate-spin-slow" />
+                        <div className="h-[2px] w-16 bg-[#f1c40f]"></div>
+                    </div>
+                    </div>
+                </div>
+                );
+            }
+
+            if (appState === 'title') {
+                return (
+                <div className="h-screen w-full bg-[#fff8e1] relative overflow-hidden flex flex-col items-center justify-center font-serif border-[16px] md:border-[20px] border-[#5d4037]">
+                    <div className="absolute top-4 right-4 z-50 flex gap-2">
+                        <button onClick={toggleMute} className="p-2 bg-black/20 rounded-lg hover:bg-black/30 text-[#3e2723]">{isMuted ? <VolumeX /> : <Volume2 />}</button>
+                        <button onClick={toggleFullScreen} className="p-2 bg-black/20 rounded-lg hover:bg-black/30 text-[#3e2723]"><Maximize /></button>
+                    </div>
+                    <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(#8b5a2b 1.5px, transparent 1.5px)', backgroundSize: '24px 24px' }}></div>
+                    <div className="z-10 text-center space-y-6 md:space-y-8 p-6 animate-popIn">
+                    <h1 className="text-5xl md:text-8xl font-black text-[#3e2723] tracking-tight drop-shadow-sm leading-none" style={{ textShadow: '3px 3px 0px #ffca28' }}>MAHABHARATA<br/><span className="text-[#d84315]">GAMES</span></h1>
+                    <button onClick={() => setAppState('menu')} className="group relative px-16 py-6 bg-amber-500 rounded-full font-black text-2xl md:text-4xl text-[#3e2723] shadow-[0_8px_0_#8d6e63] active:shadow-none active:translate-y-[8px] transition-all hover:bg-amber-400 border-4 border-[#3e2723] mt-8 overflow-hidden"><span className="relative z-10 flex items-center gap-4"><Scroll size={40} /> MLEBET</span></button>
+                    </div>
+                </div>
+                );
+            }
+
+            if (appState === 'menu') {
+                return (
+                <div className="h-screen w-full bg-[#fafafa] flex flex-col font-sans overflow-hidden">
+                    <div className="bg-[#5d4037] p-3 md:p-4 shadow-xl flex items-center z-50 border-b-8 border-[#3e2723] flex-none">
+                    <NavButton onClick={() => setAppState('title')} icon={LogOut} label="METU" color="red" />
+                    <h2 className="flex-1 text-center text-[#ffecb3] font-black text-2xl md:text-3xl tracking-widest font-serif drop-shadow-md">PILIH GAME</h2>
+                    <div className="flex gap-2"><button onClick={toggleMute} className="bg-[#8d6e63] text-white p-2 rounded-xl shadow hover:bg-[#a1887f]">{isMuted ? <VolumeX size={24}/> : <Volume2 size={24}/>}</button></div>
+                    </div>
+                    <div className="flex-1 overflow-y-auto p-6 bg-[#fff3e0] flex items-center justify-center">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-7xl mx-auto h-full items-center">
+                        <button onClick={() => initGame('race')} className="bg-white p-6 rounded-3xl shadow-[0_8px_0_#d7ccc8] border-4 border-[#d7ccc8] hover:-translate-y-2 hover:shadow-[0_12px_0_#d7ccc8] active:translate-y-0 active:shadow-none transition-all flex flex-col items-center gap-4 group relative overflow-hidden text-center h-full justify-center min-h-[300px]">
+                            <div className="p-5 bg-red-100 rounded-full border-4 border-[#5d4037] group-hover:scale-110 transition-transform z-10"><Swords className="text-red-600" size={56} /></div>
+                            <div><h3 className="text-2xl font-black text-[#3e2723] z-10 font-serif mb-2">THE GREAT<br/>CHARIOT RACE</h3><p className="text-[#8d6e63] font-bold z-10 text-sm">Balap Kereta (1-2 Pemain)</p></div>
+                        </button>
+                        <button onClick={() => initGame('puzzle')} className="bg-white p-6 rounded-3xl shadow-[0_8px_0_#d7ccc8] border-4 border-[#d7ccc8] hover:-translate-y-2 hover:shadow-[0_12px_0_#d7ccc8] active:translate-y-0 active:shadow-none transition-all flex flex-col items-center gap-4 group relative overflow-hidden text-center h-full justify-center min-h-[300px]">
+                            <div className="p-5 bg-blue-100 rounded-full border-4 border-[#5d4037] group-hover:scale-110 transition-transform z-10"><Grid3X3 className="text-blue-600" size={56} /></div>
+                            <div><h3 className="text-2xl font-black text-[#3e2723] z-10 font-serif mb-2">PUZZLE<br/>TEBAK GAMBAR</h3><p className="text-[#8d6e63] font-bold z-10 text-sm">Buka Kotak Misteri (5 Menit)</p></div>
+                        </button>
+                        <button onClick={() => initGame('scramble')} className="bg-white p-6 rounded-3xl shadow-[0_8px_0_#d7ccc8] border-4 border-[#d7ccc8] hover:-translate-y-2 hover:shadow-[0_12px_0_#d7ccc8] active:translate-y-0 active:shadow-none transition-all flex flex-col items-center gap-4 group relative overflow-hidden text-center h-full justify-center min-h-[300px]">
+                            <div className="p-5 bg-purple-100 rounded-full border-4 border-[#5d4037] group-hover:scale-110 transition-transform z-10"><Type className="text-purple-600" size={56} /></div>
+                            <div><h3 className="text-2xl font-black text-[#3e2723] z-10 font-serif mb-2">SUSUN<br/>KATA</h3><p className="text-[#8d6e63] font-bold z-10 text-sm">2 Pemain (90 Detik)</p></div>
+                        </button>
+                    </div>
+                    </div>
+                </div>
+                );
+            }
+
+            if (appState === 'game_race') {
+                const currentQ = questions[currentQIndex] || { q: "", options: [] };
+                return (
+                <div className="h-screen w-full bg-slate-100 flex flex-col relative overflow-hidden font-sans">
+                    <div className="bg-[#2d3436] p-2 relative z-30 shadow-xl border-b-4 border-[#636e72] flex-none">
+                        <div className="flex w-full justify-between items-center text-white max-w-7xl mx-auto px-2">
+                        <NavButton onClick={() => setAppState('menu')} icon={MapIcon} label="MENU" color="amber" />
+                        <div className="font-mono text-slate-300 bg-white/5 px-4 py-1 rounded-full border border-white/10 text-xs md:text-sm">RACE {currentQIndex + 1} / {questions.length}</div>
+                        <div className="flex gap-2"><button onClick={toggleMute} className="bg-white/10 p-2 rounded hover:bg-white/20">{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}</button></div>
+                        </div>
+                    </div>
+                    <div className="bg-slate-200 p-2 md:p-3 flex-none z-20 shadow-md">
+                        <div className="bg-white w-full max-w-4xl mx-auto p-3 md:p-4 rounded-xl text-center shadow-sm border border-slate-300 min-h-[60px] flex items-center justify-center"><p className="text-sm md:text-xl font-bold text-slate-800 leading-snug break-words max-w-full">{currentQ.q}</p></div>
+                    </div>
+                    <div className="h-[45%] relative bg-[#e0e0e0] flex flex-col justify-center px-4 py-2 border-b-8 border-[#5d4037] overflow-hidden">
+                        <div className="absolute inset-0 opacity-20" style={{backgroundImage: 'repeating-linear-gradient(90deg, transparent, transparent 50px, #b0bec5 50px, #b0bec5 51px)'}}></div>
+                        <div className="absolute right-[2%] top-0 bottom-0 w-16 bg-[url('https://www.transparenttextures.com/patterns/checkered-light-emboss.png')] bg-contain z-0 flex flex-col justify-center items-center opacity-60 border-l-4 border-dashed border-slate-500"><Flag className="text-slate-700 mb-2" size={32} /><span className="[writing-mode:vertical-rl] font-black text-slate-700 tracking-widest text-sm py-2 bg-white/50 rounded">FINISH</span></div>
+                        <div className="flex flex-col justify-evenly h-full w-full max-w-7xl mx-auto">
+                            <div className="relative w-full h-[40%] bg-white/60 rounded-r-3xl border-y-4 border-l-8 border-slate-400 shadow-inner flex items-center pr-16">
+                                <div className="absolute left-4 font-black text-slate-400 text-6xl md:text-8xl opacity-10 select-none tracking-tighter z-0">PANDAWA</div>
+                                <div className="absolute transition-all duration-700 ease-out z-10 flex flex-col items-center" style={{ left: `${Math.min(94, raceProgress.green)}%`, transform: 'translateX(-50%)' }}>
+                                    <div className="relative group"><span className="text-5xl md:text-7xl filter drop-shadow-xl transform scale-x-[-1] inline-block">🏹</span></div>
+                                    {raceFreeze.green > 0 && <div className="absolute -top-8 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full animate-bounce border-2 border-white z-20">MACET!</div>}
+                                </div>
+                            </div>
+                            <div className="relative w-full h-[40%] bg-white/60 rounded-r-3xl border-y-4 border-l-8 border-slate-400 shadow-inner flex items-center pr-16">
+                                <div className="absolute left-4 font-black text-slate-400 text-6xl md:text-8xl opacity-10 select-none tracking-tighter z-0">KURAWA</div>
+                                <div className="absolute transition-all duration-700 ease-out z-10 flex flex-col items-center" style={{ left: `${Math.min(94, raceProgress.red)}%`, transform: 'translateX(-50%)' }}>
+                                    <div className="relative group"><span className="text-5xl md:text-7xl filter drop-shadow-xl transform scale-x-[-1] inline-block">☀️</span></div>
+                                    {raceFreeze.red > 0 && <div className="absolute -top-8 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full animate-bounce border-2 border-white z-20">MACET!</div>}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="flex-1 min-h-[200px] flex border-t-8 border-[#2d3436] bg-white overflow-hidden">
+                    <div className={`flex-1 p-2 md:p-3 relative transition-colors duration-300 flex flex-col ${raceFreeze.green > 0 ? 'bg-slate-300' : 'bg-[#e8f5e9]'}`}>
+                        <div className="text-center font-black text-green-800 text-xs md:text-sm mb-2 tracking-widest border-b-2 border-green-200 pb-1 flex-none">TIM PANDAWA</div>
+                        {raceFreeze.green > 0 ? (
+                            <div className="flex-1 flex flex-col items-center justify-center animate-pulse"><Lock size={40} className="text-slate-500 mb-2"/><span className="text-lg md:text-2xl font-black text-slate-600">TERKUNCI</span><span className="text-base font-bold text-red-500">{raceFreeze.green}s</span></div>
+                        ) : (
+                            <div className="grid grid-cols-2 gap-2 h-full content-stretch pb-1">
+                                {shuffledOptions.map((opt, idx) => (
+                                <Button key={`green-${idx}`} onClick={() => handleRaceAnswer('green', opt)} color="green" className="h-full flex flex-col items-center justify-center gap-1 leading-tight whitespace-normal break-words p-2 shadow-md border-b-4 active:border-b-0 active:translate-y-1 text-xs md:text-sm"><span className="w-full text-center">{opt}</span></Button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                    <div className="w-1 md:w-2 bg-[#2d3436] relative z-20 flex flex-col items-center justify-center"></div>
+                    <div className={`flex-1 p-2 md:p-3 relative transition-colors duration-300 flex flex-col ${raceFreeze.red > 0 ? 'bg-slate-300' : 'bg-[#ffebee]'}`}>
+                        <div className="text-center font-black text-red-800 text-xs md:text-sm mb-2 tracking-widest border-b-2 border-red-200 pb-1 flex-none">TIM KURAWA</div>
+                        {raceFreeze.red > 0 ? (
+                            <div className="flex-1 flex flex-col items-center justify-center animate-pulse"><Lock size={40} className="text-slate-500 mb-2"/><span className="text-lg md:text-2xl font-black text-slate-600">TERKUNCI</span><span className="text-base font-bold text-red-500">{raceFreeze.red}s</span></div>
+                        ) : (
+                            <div className="grid grid-cols-2 gap-2 h-full content-stretch pb-1">
+                                {shuffledOptions.map((opt, idx) => (
+                                <Button key={`red-${idx}`} onClick={() => handleRaceAnswer('red', opt)} color="red" className="h-full flex flex-col items-center justify-center gap-1 leading-tight whitespace-normal break-words p-2 shadow-md border-b-4 active:border-b-0 active:translate-y-1 text-xs md:text-sm"><span className="w-full text-center">{opt}</span></Button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                    </div>
+                </div>
+                );
+            }
+
+            if (appState === 'game_puzzle') {
+                const currentQ = questions[currentQIndex] || { q: "", options: [] };
+                const currentPuzzle = PUZZLE_DATA[puzzleLevel];
+                return (
+                <div className="h-screen w-full bg-[#e3f2fd] flex flex-col relative overflow-hidden font-sans">
+                    <div className="bg-[#1565c0] p-3 flex justify-between items-center text-white shadow-lg z-20">
+                        <NavButton onClick={() => setAppState('menu')} icon={MapIcon} label="MENU" color="amber" className="text-xs" />
+                        <div className="font-serif font-black text-lg md:text-xl text-[#bbdefb]">TEBAK GAMBAR LEVEL {puzzleLevel + 1}</div>
+                        <div className="flex items-center gap-4">
+                            <button onClick={toggleMute} className="bg-white/20 p-2 rounded hover:bg-white/30">{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}</button>
+                            <div className={`flex items-center gap-1 font-bold ${puzzleTimeLeft < 30 ? 'text-red-300 animate-pulse' : 'text-white'}`}><Clock size={20} /> {Math.floor(puzzleTimeLeft/60)}:{(puzzleTimeLeft%60).toString().padStart(2,'0')}</div>
+                            <div className="font-bold bg-white/20 px-3 py-1 rounded">SKOR: {puzzleScore}</div>
+                        </div>
+                    </div>
+                    <div className="flex-1 flex flex-col md:flex-row p-4 gap-4 overflow-hidden">
+                        <div className="flex-1 flex items-center justify-center bg-white rounded-2xl shadow-xl border-4 border-[#90caf9] p-4 relative overflow-hidden">
+                            <div className="relative w-full max-w-sm aspect-square bg-slate-200 rounded-xl overflow-hidden shadow-inner">
+                                <div className="absolute inset-0 z-0">
+                                    {currentPuzzle.image ? (<img src={currentPuzzle.image} alt={currentPuzzle.name} className="w-full h-full object-cover" onError={() => setImageError(true)} style={{display: imageError ? 'none' : 'block'}} />) : null}
+                                    {(!currentPuzzle.image || imageError) && currentPuzzle.visual}
+                                </div>
+                                <div className="absolute inset-0 z-10 grid grid-cols-3 grid-rows-3">
+                                    {revealedTiles.map((isRevealed, idx) => (
+                                        <div key={idx} className={`border border-white/50 transition-all duration-500 flex items-center justify-center font-bold text-white text-2xl ${isRevealed ? 'opacity-0 pointer-events-none' : 'bg-[#1e88e5] opacity-100'}`}>?</div>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="absolute bottom-4 left-0 right-0 text-center"><span className="bg-black/50 text-white px-3 py-1 rounded-full text-sm font-bold backdrop-blur-sm">{revealedTiles.filter(Boolean).length}/9 Kotak Terbuka</span></div>
+                        </div>
+                        <div className="flex-1 flex flex-col gap-4">
+                            {!puzzleGuessMode ? (
+                                <button onClick={() => setPuzzleGuessMode(true)} className="bg-amber-500 hover:bg-amber-400 text-[#3e2723] p-4 rounded-xl font-black text-xl shadow-[0_6px_0_#8d6e63] active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2"><Search size={28} /> TEBAK SIAPA?</button>
+                            ) : (
+                                <div className="bg-white p-4 rounded-xl shadow-lg border-4 border-amber-300 animate-in fade-in slide-in-from-bottom-4">
+                                    <div className="text-center font-bold text-slate-700 mb-2">SIAPAKAH TOKOH INI?</div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {PUZZLE_DATA.map((p) => (<button key={p.id} onClick={() => handleGuessCharacter(p.name)} className="bg-slate-100 hover:bg-amber-100 border-2 border-slate-200 hover:border-amber-400 p-2 rounded-lg font-bold text-slate-800 transition-colors">{p.name}</button>))}
+                                        <button onClick={() => setPuzzleGuessMode(false)} className="col-span-2 bg-slate-200 text-slate-500 p-2 rounded-lg font-bold">BATAL</button>
+                                    </div>
+                                </div>
+                            )}
+                            <div className="bg-white flex-1 rounded-2xl shadow-lg border-2 border-slate-200 flex flex-col overflow-hidden">
+                                <div className="bg-slate-100 p-3 border-b border-slate-200 flex justify-between items-center text-xs md:text-sm font-bold text-slate-500"><span>JAWAB SOAL UNTUK BUKA KOTAK</span><span>SOAL {currentQIndex + 1}</span></div>
+                                <div className="p-4 flex-1 flex items-center justify-center text-center"><p className="font-bold text-lg md:text-xl text-slate-800">{currentQ.q}</p></div>
+                                <div className="p-4 grid grid-cols-1 gap-2 bg-slate-50">
+                                    {shuffledOptions.map((opt, idx) => (
+                                        <button key={idx} onClick={() => handlePuzzleAnswer(opt)} className="bg-blue-600 hover:bg-blue-500 text-white p-3 rounded-xl font-bold text-sm shadow-sm transition-transform active:scale-95 text-left">{opt}</button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                );
+            }
+
+            if (appState === 'game_scramble') {
+                return (
+                <div className="h-screen w-full flex flex-col bg-slate-50 font-sans">
+                    <div className="bg-[#2d3436] p-2 flex justify-between items-center text-white shadow-md z-10 shrink-0">
+                    <NavButton onClick={() => setAppState('menu')} icon={MapIcon} label="MENU" color="amber" className="text-xs" />
+                    <div className={`flex items-center gap-2 text-2xl font-black ${scrambleTimeLeft < 10 ? 'text-red-500 animate-pulse' : 'text-white'}`}><Clock size={28}/> {scrambleTimeLeft}s</div>
+                    <div className="w-10 flex justify-end"><button onClick={toggleMute} className="bg-white/10 p-2 rounded hover:bg-white/20">{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}</button></div>
+                    </div>
+                    <div className="flex-1 flex flex-col md:flex-row divide-y-4 md:divide-y-0 md:divide-x-4 divide-[#2d3436] overflow-hidden">
+                        <div className="flex-1 bg-[#e8f5e9] flex flex-col p-2 relative">
+                            <div className="flex justify-between items-center mb-2 px-2"><span className="font-black text-green-800 text-lg">PANDAWA</span><span className="bg-green-200 text-green-900 px-3 py-1 rounded-full font-bold text-sm">{scrambleState.green.score} PTS</span></div>
+                            {scrambleState.green.isFinished ? (
+                                <div className="flex-1 flex flex-col items-center justify-center text-green-700 animate-pulse"><Star size={48} className="mb-2"/><span className="font-bold text-xl">RAMPUNG!</span><span className="text-sm">Ngenteni wektu entek...</span></div>
+                            ) : (
+                                <div className="flex-1 flex flex-col justify-center">
+                                    <div className="bg-white p-3 rounded-xl shadow-sm border border-green-200 mb-4 text-center"><p className="text-xs text-slate-400 font-bold uppercase">PITUDUH:</p><p className="text-lg font-bold text-green-900 leading-tight">{questions[scrambleState.green.wordIndex].clue}</p></div>
+                                    <div className="flex flex-wrap justify-center gap-1 mb-4 min-h-[50px]">{scrambleState.green.currentGuess.map((l) => (<button key={l.id} onClick={() => handleScrambleAction('green', 'undoLetter', l)} className="w-10 h-10 bg-green-600 text-white rounded shadow font-bold text-xl hover:bg-green-500">{l.char}</button>))}{Array(questions[scrambleState.green.wordIndex].word.length - scrambleState.green.currentGuess.length).fill(0).map((_, i) => (<div key={i} className="w-10 h-10 bg-slate-200 rounded border-2 border-dashed border-slate-300"></div>))}</div>
+                                    <div className="flex flex-wrap justify-center gap-2 mb-auto">{scrambleState.green.shuffledLetters.map((l) => (<button key={l.id} onClick={() => handleScrambleAction('green', 'addLetter', l)} className="w-12 h-12 bg-white text-green-800 border-b-4 border-green-200 rounded shadow font-bold text-2xl active:translate-y-1">{l.char}</button>))}</div>
+                                    <div className="flex gap-2 mt-4"><Button onClick={() => handleScrambleAction('green', 'reset')} color="gray" className="py-3 text-sm"><RefreshCw size={16}/></Button><Button onClick={() => handleScrambleAction('green', 'check')} color="green" className="py-3 text-lg">PRIKSA</Button></div>
+                                </div>
+                            )}
+                        </div>
+                        <div className="flex-1 bg-[#ffebee] flex flex-col p-2 relative">
+                            <div className="flex justify-between items-center mb-2 px-2"><span className="font-black text-red-800 text-lg">KURAWA</span><span className="bg-red-200 text-red-900 px-3 py-1 rounded-full font-bold text-sm">{scrambleState.red.score} PTS</span></div>
+                            {scrambleState.red.isFinished ? (
+                                <div className="flex-1 flex flex-col items-center justify-center text-red-700 animate-pulse"><Star size={48} className="mb-2"/><span className="font-bold text-xl">RAMPUNG!</span><span className="text-sm">Ngenteni wektu entek...</span></div>
+                            ) : (
+                                <div className="flex-1 flex flex-col justify-center">
+                                    <div className="bg-white p-3 rounded-xl shadow-sm border border-red-200 mb-4 text-center"><p className="text-xs text-slate-400 font-bold uppercase">PITUDUH:</p><p className="text-lg font-bold text-red-900 leading-tight">{questions[scrambleState.red.wordIndex].clue}</p></div>
+                                    <div className="flex flex-wrap justify-center gap-1 mb-4 min-h-[50px]">{scrambleState.red.currentGuess.map((l) => (<button key={l.id} onClick={() => handleScrambleAction('red', 'undoLetter', l)} className="w-10 h-10 bg-red-600 text-white rounded shadow font-bold text-xl hover:bg-red-500">{l.char}</button>))}{Array(questions[scrambleState.red.wordIndex].word.length - scrambleState.red.currentGuess.length).fill(0).map((_, i) => (<div key={i} className="w-10 h-10 bg-slate-200 rounded border-2 border-dashed border-slate-300"></div>))}</div>
+                                    <div className="flex flex-wrap justify-center gap-2 mb-auto">{scrambleState.red.shuffledLetters.map((l) => (<button key={l.id} onClick={() => handleScrambleAction('red', 'addLetter', l)} className="w-12 h-12 bg-white text-red-800 border-b-4 border-red-200 rounded shadow font-bold text-2xl active:translate-y-1">{l.char}</button>))}</div>
+                                    <div className="flex gap-2 mt-4"><Button onClick={() => handleScrambleAction('red', 'reset')} color="gray" className="py-3 text-sm"><RefreshCw size={16}/></Button><Button onClick={() => handleScrambleAction('red', 'check')} color="red" className="py-3 text-lg">PRIKSA</Button></div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+                );
+            }
+
+            if (appState === 'result') {
+                return (
+                <div className="h-screen w-full bg-slate-900 flex items-center justify-center p-4 font-sans text-center">
+                    <div className="bg-white p-8 md:p-12 rounded-[2rem] max-w-2xl w-full shadow-2xl animate-popIn border-8 border-yellow-400 relative overflow-hidden">
+                    <div className="absolute top-0 left-0 w-full h-4 bg-yellow-400"></div>
+                    <div className="relative inline-block mb-4"><Crown className="mx-auto text-yellow-500 w-24 h-24 animate-bounce drop-shadow-lg" /></div>
+                    <h2 className="text-3xl md:text-5xl font-black text-slate-800 mb-2 uppercase">PERMAINAN RAMPUNG!</h2>
+                    <div className="my-8">
+                        {winner === 'puzzle_complete' || winner === 'scramble_complete' || winner === 'puzzle_timeout' ? (
+                                <div>
+                                    {winner === 'puzzle_timeout' ? <p className="text-xl md:text-2xl font-bold text-red-600 mb-2">WEKTU ENTEK!</p> : <p className="text-xl md:text-2xl font-bold text-green-600 mb-2">SELAMAT! MISI TUNTAS!</p>}
+                                    <p className="text-slate-500 font-medium">Total Skor: {finalScore}</p>
+                                </div>
+                        ) : (
+                                <div className="bg-slate-100 p-6 rounded-2xl border-2 border-slate-200">
+                                    <h3 className="text-sm text-slate-400 font-bold uppercase tracking-widest mb-4">PEMENANG</h3>
+                                    <div className={`text-5xl md:text-7xl font-black ${winner === 'green' ? 'text-green-600' : winner === 'red' ? 'text-red-600' : 'text-slate-500'}`}>{winner === 'green' ? 'PANDAWA' : winner === 'red' ? 'KURAWA' : 'SERI!'}</div>
+                                    {winner === 'draw' && <p className="text-slate-500 mt-2">Skor Padha!</p>}
+                                </div>
+                        )}
+                    </div>
+                    <Button onClick={() => setAppState('menu')} color="gold" className="w-full py-4 text-xl">BALI MENYANG MENU</Button>
+                    </div>
+                </div>
+                );
+            }
+
+            return null;
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<MahabharataGame />);
+    </script>
+</body>
+</html>
